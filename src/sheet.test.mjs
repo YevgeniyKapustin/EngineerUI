@@ -86,3 +86,13 @@ test("новая просьба ответить в чате отклоняет�
   assert.doesNotThrow(() => storedText(() => parseSheet(old)));
   assert.doesNotThrow(() => parseSheet(sheetOf({ kind: "text", text: "Прежняя фраза: «Ответь в чате»." })));
 });
+
+test("длинная подпись панели не сжимает заголовок: у заголовка есть доля, у подписи — предел", () => {
+  const css = readFileSync(join(import.meta.dirname, "sheet.css"), "utf8");
+  const rule = (selector) => css.match(new RegExp(`^${selector.replace(/[.]/g, "\.")} \{([^}]*)\}`, "m"))?.[1] ?? "";
+  assert.match(rule(".panel h2"), /flex: 1 1 50%/);
+  assert.match(rule(".panel h2"), /min-width: 0/);
+  assert.match(rule(".panel-caption"), /max-width: 50%/);
+  const html = render({ kind: "text", text: "Текст" });
+  assert.match(html, /<h2>Панель<\/h2>/);
+});

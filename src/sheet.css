@@ -84,8 +84,8 @@ h1, h2, p, figure, ol, ul, dl, dd { margin: 0; }
 .span-1 .panel-caption { display: none; }
 .panel > header { display: flex; align-items: center; gap: 12px; border-bottom: 1.5px solid var(--s-frame); padding-right: 12px; }
 .panel-letter { background: var(--s-frame); color: var(--s-paper); font-weight: 600; width: 34px; align-self: stretch; display: flex; align-items: center; justify-content: center; }
-.panel h2 { font-size: 16px; font-weight: 600; padding: 9px 0; flex: 1; }
-.panel-caption { font: 11px var(--s-mono); color: var(--s-muted); text-align: right; }
+.panel h2 { font-size: 16px; font-weight: 600; padding: 9px 0; flex: 1 1 50%; min-width: 0; }
+.panel-caption { font: 11px var(--s-mono); color: var(--s-muted); text-align: right; flex: 0 1 auto; max-width: 50%; padding: 4px 0; }
 .panel-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 18px; }
 
 .w-text.muted { color: var(--s-muted); font-size: 13px; }
