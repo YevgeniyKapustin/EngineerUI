@@ -96,3 +96,19 @@ test("длинная подпись панели не сжимает загол�
   const html = render({ kind: "text", text: "Текст" });
   assert.match(html, /<h2>Панель<\/h2>/);
 });
+
+test("пример листа-спеки: строки заполнены, подписи короткие, панелей не больше 12", () => {
+  const example = JSON.parse(readFileSync(join(import.meta.dirname, "..", "examples", "spec.json"), "utf8"));
+  const sheet = parseSheet(example);
+  assert.ok(sheet.panels.length <= 12);
+  assert.equal(sheet.panels[0].title, "Что делает MR");
+  let row = 0;
+  for (const panel of sheet.panels) {
+    assert.ok((panel.caption ?? "").length <= 60, `подпись «${panel.title}» длиннее 60 знаков`);
+    row += panel.span;
+    assert.ok(row <= 4, `панель «${panel.title}» не влезла в строку`);
+    if (row === 4) row = 0;
+    else assert.equal(panel.span, 2, "незаполненная строка");
+  }
+  assert.equal(row, 0, "последняя строка не заполнена");
+});
