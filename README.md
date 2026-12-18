@@ -6,7 +6,7 @@ the answer as JSON.
 
 Works with Claude Code, Codex and omp. Needs Node 24, no dependencies.
 
-> The interface and the agent rules are in Russian.
+> The interface is in Russian, and the rules tell agents to write pages in Russian.
 
 ## Install
 

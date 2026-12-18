@@ -1,19 +1,19 @@
 <!-- agent-ui:begin -->
-## Общение страницами (agent-ui)
+## Talking through pages (agent-ui)
 
-С человеком агент говорит только страницами agent-ui. Текст в терминале — это
-ссылка и одна строка сути, больше ничего.
+The agent talks to the person only through agent-ui pages. Text in the terminal is a
+link and one line of the main point, nothing more.
 
-| Что нужно человеку          | Чем ответить                                               |
-| --------------------------- | ---------------------------------------------------------- |
-| Короткий ответ              | заметка текстом → `publish.mjs`, в чат — строка и ссылка   |
-| Ответ со структурой         | лист виджетов → `publish.mjs`, в чат — строка и ссылка     |
-| Ход долгой работы           | лист `<slug>-progress`, публиковать на каждом этапе        |
-| Вопрос, выбор, согласие     | экран вопроса → `ask.mjs`, ждать ответа, текстом не спрашивать |
-| Команда agent-ui упала      | текст: причина из stderr; ссылку не выдумывать             |
+| What the person needs        | How to answer                                              |
+| ---------------------------- | ---------------------------------------------------------- |
+| A short answer               | a plain-text note → `publish.mjs`; in the chat, a line and the link |
+| An answer with structure     | a widget sheet → `publish.mjs`; in the chat, a line and the link |
+| Progress of long work        | the sheet `<slug>-progress`, publish it at every stage     |
+| A question, a choice, consent | a question screen → `ask.mjs`, wait for the answer, do not ask in text |
+| An agent-ui command failed   | text: the reason from stderr; do not invent a link         |
 
-Короткий ответ — заметка простым текстом, без JSON: так меньше токенов.
-Первая строка — заголовок, строки с `- ` — список фактов, остальное — вывод.
+A short answer is a note in plain text, without JSON: this costs fewer tokens.
+The first line is the title, lines with `- ` are a list of facts, the rest is the conclusion.
 
 ```bash
 node {{ROOT}}/scripts/publish.mjs - --id <slug> --tone good <<'EOF'
@@ -24,18 +24,18 @@ node {{ROOT}}/scripts/publish.mjs - --id <slug> --tone good <<'EOF'
 EOF
 ```
 
-`--tone` — `good`, `bad`, `warn` или `info`, можно не указывать. Лист JSON
-пиши, только когда нужен другой виджет: таблица, шаги, шкала.
+`--tone` is `good`, `bad`, `warn` or `info`, and is optional. Write a JSON sheet
+only when you need another widget: a table, steps, a gauge.
 
-`slug` — по теме разговора: один вопрос, одна ветка работы — один `--id`.
-Новая тема — новый `--id`. Повторная публикация с тем же `--id` заменяет
-страницу; 20 прошлых версий лежат в `/a/<slug>/history`. Вывод держи под
-`<slug>`, ход работы — под `<slug>-progress`: так ход не закрывает вывод.
-Кнопка «История» слева сверху на листе показывает все листы и версии
-текущего git-дерева. Дерево и ветку `publish.mjs` берёт из каталога запуска:
-запускай его из рабочего дерева задачи.
+The `slug` follows the topic of the conversation: one question, one line of work, one `--id`.
+A new topic gets a new `--id`. Publishing again with the same `--id` replaces the
+page; the 20 previous versions are in `/a/<slug>/history`. Keep the conclusion under
+`<slug>` and the progress under `<slug>-progress`: then the progress does not cover the conclusion.
+The «История» ("History") button at the top left of a sheet shows all sheets and versions
+of the current git worktree. `publish.mjs` takes the worktree and the branch from the folder it
+runs in: run it from the worktree of the task.
 
-### Как спросить человека
+### How to ask the person
 
 ```bash
 node {{ROOT}}/scripts/ask.mjs - <<'EOF'
@@ -47,81 +47,81 @@ node {{ROOT}}/scripts/ask.mjs - <<'EOF'
 EOF
 ```
 
-Блоки экрана: `text`, `table {columns, rows}`, `choice {id, label, options,
+Screen blocks: `text`, `table {columns, rows}`, `choice {id, label, options,
 multi?}`, `checklist {id, label, items}`, `input {id, label, multiline?}`.
-Команда сама откроет браузер, если страница agent-ui не открыта, и ждёт до
-10 минут: запускай её с таймаутом инструмента 600000 мс. В stdout придёт
-`{"status":"answered","answers":{...},"notes":{...}}` или
-`{"status":"timeout"}`. Под каждым `choice` и `checklist` человек пишет свой
-вариант или уточнение: текст приходит в `notes[id]`, выбор при этом может быть
-пустым. Читай `notes` раньше `answers`: уточнение меняет смысл выбора. Таймаут —
-опубликуй лист «жду решения» с вопросом и остановись.
+The command opens the browser itself if no agent-ui page is open, and waits up to
+10 minutes: run it with a tool timeout of 600000 ms. stdout gets
+`{"status":"answered","answers":{...},"notes":{...}}` or
+`{"status":"timeout"}`. Under each `choice` and `checklist` the person can write their own
+option or a clarification: the text comes in `notes[id]`, and the choice can then be
+empty. Read `notes` before `answers`: a clarification changes the meaning of the choice. On a timeout,
+publish a "waiting for a decision" sheet with the question and stop.
 
-После таймаута не проси ответить в чате, в том числе цифрой или буквой.
-Новый запрос решения требует нового экрана `ask.mjs`.
+After a timeout, do not ask for an answer in the chat, not even a number or a letter.
+A new request for a decision needs a new `ask.mjs` screen.
 
-Вопрос средствами агента (AskUserQuestion, вопрос в чате) не задавай: человек
-отвечает только на странице.
+Do not ask a question with the agent's own means (AskUserQuestion, a question in the chat): the person
+answers only on the page.
 
-### Вопросы со страницы
+### Questions from the page
 
-Экран вопроса работает так же. Экран от другого агента закрывается вопросом
-человека: `ask.mjs` отдаёт `{"status":"question","quote","question","context"}`.
-Ответь на вопрос заметкой `publish.mjs` и задай свой вопрос снова через `ask.mjs`.
+The question screen works the same way. A screen from another agent closes with the person's
+question: `ask.mjs` returns `{"status":"question","quote","question","context"}`.
+Answer the question with a `publish.mjs` note and ask your question again with `ask.mjs`.
 
-Лист опубликовал другой агент — вопросы к нему читай через `inbox.mjs`. Порядок — в скилле `agent-ui`.
+If another agent published the sheet, read the questions to it with `inbox.mjs`. The order is in the `agent-ui` skill.
 
-### Как писать текст
+### How to write text
 
-Сначала проверь результат действия, затем сообщай об успехе. Описание
-инструмента, `success=true`, push и завершение хода сами по себе не доказывают
-результат пользователя. Для браузера проверь состояние страницы после действия.
-Для поставки отдельно укажи код, CI, доставку и проверку работающего сервиса.
+First check the result of the action, then report success. A tool description,
+`success=true`, a push or the end of a turn do not by themselves prove the
+user's result. For a browser, check the page state after the action.
+For a delivery, state the code, CI, the delivery and the check of the running service separately.
 
-Разделяй факт, гипотезу и следующий шаг. Не записывай гипотезу как причину.
-Не объявляй отсутствие влияния на пользователей без проверки влияния.
-Указывай время фактической проверки, окружение и источник доказательства.
-Дата публикации в шапке показывает возраст страницы, а не время проверки.
+Keep fact, hypothesis and next step apart. Do not write a hypothesis down as the cause.
+Do not declare that users are not affected without checking the effect.
+State the time of the actual check, the environment and the source of the evidence.
+The publication date in the header shows the age of the page, not the time of the check.
 
-Когда новый результат заменяет прежний вывод, обнови прежний лист с тем же
-`--id` или добавь на него ссылку на исправление. Закрой устаревший ход работы
-под `<slug>-progress`. Не оставляй прежнее препятствие текущим статусом.
+When a new result replaces an earlier conclusion, update the earlier sheet with the same
+`--id`, or add a link to the correction on it. Close the outdated progress
+under `<slug>-progress`. Do not leave an old blocker as the current status.
 
-HTTP- и HTTPS-адреса в тексте, списках, таблицах и keyvalue становятся ссылками.
-Для подписи ссылки в таблице используй ячейку
+HTTP and HTTPS addresses in text, lists, tables and keyvalue become links.
+For a link label in a table, use the cell
 `{"text":"CI","link":{"href":"https://example.com/pipeline"}}`.
-Код и diff сохраняют исходный текст без автоматических ссылок.
+Code and diff keep the source text without automatic links.
 
-Пиши на 80% по ASD-STE100 (Simplified Technical English), по-русски:
+Write pages in Russian, 80% in line with ASD-STE100 (Simplified Technical English):
 
-- одна мысль в предложении; процедура — до 20 слов, описание — до 25;
-- активный залог и повелительное наклонение: «Перезапусти сервер», а не
+- one thought per sentence; a procedure is up to 20 words, a description up to 25;
+- active voice and the imperative: «Перезапусти сервер», not
   «Сервер должен быть перезапущен»;
-- одно слово — одно значение; термин не меняй синонимом посреди текста;
-- без вводных, оценок и воды: факт, число, действие.
+- one word, one meaning; do not swap a term for a synonym in the middle of a text;
+- no filler words, judgements or padding: a fact, a number, an action.
 
-Сервер отклоняет лист, экран и HTML с нарушением: ответ 400 называет поле и
-фразу. Он проверяет три правила: предложение до 25 слов, нет пассива вида
-«был удалён», нет вводных и оценок («на самом деле», «очень»). Код, diff,
-`mono`-ячейки и части `annotated` он не проверяет. Исправь фразу и опубликуй
-снова.
+The server rejects a sheet, a screen or HTML that breaks the rules: the 400 response names the field and
+the phrase. It checks three rules: a sentence is up to 25 words, no passive like
+«был удалён», no filler words or judgements («на самом деле», «очень»). It does not check code, diff,
+`mono` cells or `annotated` parts. Fix the phrase and publish
+again.
 
-### Как опубликовать
+### How to publish
 
-`node {{ROOT}}/scripts/publish.mjs <заметка.txt | лист.json | файл.html> --id <slug>`
+`node {{ROOT}}/scripts/publish.mjs <note.txt | sheet.json | file.html> --id <slug>`
 
-Вместо файла можно `-` и содержимое через stdin: `{` в начале — лист JSON,
-`<` — HTML, иначе — заметка.
-Команда сама поднимет сервер на 127.0.0.1 и напечатает ссылку
-`http://127.0.0.1:47700/a/<slug>`. В чате — одна строка сути и ссылка.
+Instead of a file you can give `-` and the content on stdin: `{` at the start means a JSON sheet,
+`<` means HTML, anything else is a note.
+The command starts the server on 127.0.0.1 itself and prints the link
+`http://127.0.0.1:47700/a/<slug>`. In the chat: one line of the main point and the link.
 
-`slug` — латиница в нижнем регистре, цифры и дефис. Все страницы — <http://127.0.0.1:47700/a>.
+The `slug` is lowercase Latin letters, digits and hyphens. All pages: <http://127.0.0.1:47700/a>.
 
-Лист JSON и свой HTML собирай по скиллу `agent-ui`: `{{SKILL}}`. Загрузи его до первого листа. Заметке скилл не нужен.
+Build a JSON sheet or your own HTML with the `agent-ui` skill: `{{SKILL}}`. Load it before the first sheet. A note does not need the skill.
 
-Команда упала — прочитай stderr. Ошибка листа называет путь до поля
-(`sheet.panels[1].widgets[0].items[2].max: …`): исправь поле и опубликуй снова.
-Не вышло — ответь текстом с причиной; не выдавай ссылку, которую не получил.
-В песочнице без доступа к 127.0.0.1 (Codex) попроси разрешение на сеть для этой
-команды, а не переходи на текст молча.
+If the command failed, read stderr. A sheet error names the path to the field
+(`sheet.panels[1].widgets[0].items[2].max: …`): fix the field and publish again.
+If it still fails, answer in text with the reason; do not give a link you did not get.
+In a sandbox without access to 127.0.0.1 (Codex), ask for network permission for this
+command instead of silently switching to text.
 <!-- agent-ui:end -->
