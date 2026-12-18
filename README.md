@@ -1,12 +1,14 @@
 # EngineerUI
 
-Агент отвечает человеку страницей, а не текстом в терминале. Страница — заметка,
-лист виджетов в стиле чертежа или экран вопроса. Человек отвечает на экране,
-агент получает ответ структурой JSON.
+The agent answers a person with a page, not with text in the terminal. The page is a note, a sheet of
+blueprint-style widgets, or a question screen. The person answers on the screen, and the agent gets
+the answer as JSON.
 
-Работает с Claude Code, Codex и omp. Нужен Node 24, зависимостей нет.
+Works with Claude Code, Codex and omp. Needs Node 24, no dependencies.
 
-## Установка
+> The interface and the agent rules are in Russian.
+
+## Install
 
 ```bash
 git clone https://github.com/YevgeniyKapustin/EngineerUI.git
@@ -14,72 +16,72 @@ cd EngineerUI
 npm run rules:install
 ```
 
-`rules:install` пишет правила общения страницами в `~/.claude/CLAUDE.md` и
-`~/.codex/AGENTS.md` (его читают Codex и omp). Правила стоят между метками
-`<!-- agent-ui:begin -->` и `<!-- agent-ui:end -->`; остальной текст файлов
-команда не трогает. Пути к скриптам в правилах — путь этой копии репозитория.
-Перенесли каталог — запустите `rules:install` снова.
+`rules:install` writes the rules for talking through pages to `~/.claude/CLAUDE.md` and
+`~/.codex/AGENTS.md` (Codex and omp read it). The rules sit between the markers
+`<!-- agent-ui:begin -->` and `<!-- agent-ui:end -->`; the command does not touch the rest of
+these files. Script paths in the rules point to this copy of the repository. If you move the
+folder, run `rules:install` again.
 
-| Команда                   | Что делает                                   |
+| Command                   | What it does                                 |
 | ------------------------- | -------------------------------------------- |
-| `npm run rules:install`   | добавляет или обновляет блок правил          |
-| `npm run rules:uninstall` | убирает блок правил                          |
-| `npm run rules:status`    | показывает, где стоит блок                   |
+| `npm run rules:install`   | adds or updates the rules block              |
+| `npm run rules:uninstall` | removes the rules block                      |
+| `npm run rules:status`    | shows where the block is                     |
 
-Проверка после установки:
+Check after install:
 
 ```bash
 node scripts/publish.mjs examples/widgets.json --id widgets
 # http://127.0.0.1:47700/a/widgets
 ```
 
-Начните новую сессию агента: правила читаются на старте.
+Start a new agent session: the agent reads the rules at start.
 
-## Как это работает
+## How it works
 
-- `scripts/publish.mjs` публикует заметку, лист JSON или HTML и печатает ссылку
-  `http://127.0.0.1:47700/a/<slug>`. Сервер команда поднимает сама, лог —
-  `~/.agent-ui/server.log`, страницы — `~/.agent-ui/artifacts`.
-- `scripts/ask.mjs` открывает экран вопроса и ждёт ответа до 10 минут. В stdout
-  приходит `{"status":"answered","answers":{...}}` или `{"status":"timeout"}`.
-- Экран вопроса встаёт поверх любого открытого листа `/a/<slug>`. Кнопка
-  «К листу» прячет экран, пока человек читает лист. Нет открытого листа —
-  `ask.mjs` открывает браузер.
-- На любом листе человек выделяет фразу и жмёт «Спросить агента». Лист от
-  сессии Claude Code получает ответ форка этой сессии (`--fork-session`, только
-  Read, Grep и Glob) прямо в карточке. Вопрос к листу другого агента ложится в
-  очередь: её забирает `scripts/inbox.mjs --id <slug> --wait`.
-- Сервер слушает только 127.0.0.1. Страница открывается в iframe с `sandbox`:
-  её скрипт не публикует страницы и не отвечает на вопросы.
-- Текст листа сервер проверяет по ASD-STE100: длинное предложение, пассив и
-  вводное слово дают 400 с фразой.
-- Сервер отклоняет просьбу ответить в чате. Для решения нужен экран `ask.mjs`.
-- Лист показывает время публикации и ссылку между результатом и ходом работы.
-  Это снимок отчёта, а не проверка состояния сервиса в реальном времени.
-- Сохранённые HTML с `data-kit="v6"` получают текущие стили при просмотре
-  и скачивании. Исходник и история сохраняются.
-- Адреса HTTP и HTTPS в обычном тексте становятся ссылками. Ячейка таблицы
-  поддерживает `{"text":"CI","link":{"href":"https://example.com/pipeline"}}`.
+- `scripts/publish.mjs` publishes a note, a JSON sheet or HTML and prints the link
+  `http://127.0.0.1:47700/a/<slug>`. The command starts the server itself. The log is in
+  `~/.agent-ui/server.log`, the pages are in `~/.agent-ui/artifacts`.
+- `scripts/ask.mjs` opens a question screen and waits up to 10 minutes for the answer. stdout
+  gets `{"status":"answered","answers":{...}}` or `{"status":"timeout"}`.
+- The question screen opens on top of any open sheet `/a/<slug>`. The «К листу» ("To the sheet")
+  button hides the screen while the person reads the sheet. If no sheet is open, `ask.mjs` opens
+  the browser.
+- On any sheet, the person selects a phrase and clicks «Спросить агента» ("Ask the agent"). A sheet
+  from a Claude Code session gets the answer from a fork of that session (`--fork-session`, only
+  Read, Grep and Glob) right in the card. A question to a sheet of another agent goes to a queue:
+  `scripts/inbox.mjs --id <slug> --wait` picks it up.
+- The server listens only on 127.0.0.1. The page opens in an iframe with `sandbox`: its script
+  cannot publish pages or answer questions.
+- The server checks the sheet text against ASD-STE100: a long sentence, the passive voice or a
+  filler word gives a 400 with the phrase.
+- The server rejects a request to answer in the chat. A decision needs the `ask.mjs` screen.
+- A sheet shows the publication time and a link between the result and the work log. It is a
+  snapshot of the report, not a live check of the service state.
+- Saved HTML with `data-kit="v6"` gets the current styles on view and download. The source
+  and the history are kept.
+- HTTP and HTTPS addresses in plain text become links. A table cell supports
+  `{"text":"CI","link":{"href":"https://example.com/pipeline"}}`.
 
-Правила для агента — [docs/agent-instructions.md](docs/agent-instructions.md): короткий блок
-в файле правил на каждом старте. Сборку листа описывает скилл `agent-ui` —
-[docs/agent-skill.md](docs/agent-skill.md); `npm run rules:install` ставит его в
-`~/.claude/skills` и `~/.codex/skills`.
-Все виджеты — [examples/widgets.json](examples/widgets.json).
+Rules for the agent: [docs/agent-instructions.md](docs/agent-instructions.md), a short block in
+the rules file at every start. The `agent-ui` skill describes how to build a sheet:
+[docs/agent-skill.md](docs/agent-skill.md); `npm run rules:install` puts it into
+`~/.claude/skills` and `~/.codex/skills`.
+All widgets: [examples/widgets.json](examples/widgets.json).
 
-| Переменная            | По умолчанию          |
+| Variable              | Default               |
 | --------------------- | --------------------- |
 | `AGENT_UI_PORT`       | `47700`               |
 | `AGENT_UI_TIMEOUT_MS` | `600000`              |
 | `AGENT_UI_ARTIFACTS`  | `~/.agent-ui/artifacts` |
-| `AGENT_UI_HOME`       | домашний каталог, куда `rules:install` пишет правила |
+| `AGENT_UI_HOME`       | home folder where `rules:install` writes the rules |
 
-## Разработка
+## Development
 
 ```bash
-npm start   # сервер на http://127.0.0.1:47700
+npm start   # server at http://127.0.0.1:47700
 npm run demo
 npm test
 ```
 
-Шрифт Inter — под лицензией SIL OFL, текст в [kit/fonts/LICENSE](kit/fonts/LICENSE).
+The Inter font is under the SIL OFL license, text in [kit/fonts/LICENSE](kit/fonts/LICENSE).
